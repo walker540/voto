@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de Votação Online - Festa de Encerramento">
+    <title>Festa de Encerramento - Sistema de Votação</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #11998e;
+            --success-light: #38ef7d;
+            --danger: #ff416c;
+            --warning: #ffc107;
+            --whatsapp: #25D366;
+            --bg-gradient-start: #667eea;
+            --bg-gradient-end: #764ba2;
+            --card-bg: white;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --shadow: 0 10px 40px rgba(0,0,0,0.2);
+            --shadow-hover: 0 15px 50px rgba(0,0,0,0.3);
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient-start: #1a1a2e;
+            --bg-gradient-end: #16213e;
+            --card-bg: #0f3460;
+            --text-primary: #eaeaea;
+            --text-secondary: #a0a0a0;
+            --shadow: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 0;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .deadline-info {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 12px 25px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 10px;
+            color: white;
+            font-weight: 600;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .voting-status {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 15px;
+            color: white;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .voting-status.voted {
+            background: rgba(56, 239, 125, 0.3);
+            animation: none;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 24px;
+            z-index: 100;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Search Bar */
+        .search-container {
+            max-width: 600px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            transform: scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            opacity: 0.5;
+        }
+
+        /* Login Section */
+        .login-section {
+            background: var(--card-bg);
+            max-width: 400px;
+            margin: 0 auto 30px;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-section h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: var(--card-bg);
+            color: var(--text-primary);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Buttons */
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Candidates Grid */
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .candidate-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            position: relative;
+            animation: fadeInUp 0.6s ease backwards;
+        }
+
+        .candidate-card:nth-child(1) { animation-delay: 0.1s; }
+        .candidate-card:nth-child(2) { animation-delay: 0.2s; }
+        .candidate-card:nth-child(3) { animation-delay: 0.3s; }
+        .candidate-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .candidate-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .candidate-card.hidden-card {
+            display: none;
+        }
+
+        .candidate-card.already-voted {
+            opacity: 0.7;
+            filter: grayscale(0.3);
+        }
+
+        /* NOVO: Card do candidato votado - destaque especial */
+        .candidate-card.my-candidate {
+            border: 4px solid var(--whatsapp);
+            box-shadow: 0 0 30px rgba(37, 211, 102, 0.5);
+            transform: scale(1.05);
+        }
+
+        .candidate-card.my-candidate:hover {
+            transform: scale(1.08);
+        }
+
+        /* NOVO: Emojis de motivação flutuantes */
+        .motivation-emoji {
+            position: absolute;
+            top: -20px;
+            right: -10px;
+            font-size: 3em;
+            animation: bounce 1s infinite, float 3s ease-in-out infinite;
+            z-index: 20;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .motivation-emoji.winning {
+            animation: celebrate 2s infinite, float 3s ease-in-out infinite;
+        }
+
+        .motivation-emoji.losing {
+            animation: shake 0.5s infinite, float 3s ease-in-out infinite;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(-10deg); }
+            50% { transform: scale(1.3) rotate(10deg); }
+            75% { transform: scale(1.2) rotate(-5deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px) rotate(-5deg); }
+            50% { transform: translateX(5px) rotate(5deg); }
+            75% { transform: translateX(-3px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .candidate-image-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            overflow: hidden;
+        }
+
+        .candidate-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+            transition: transform 0.3s;
+        }
+
+        .candidate-card:hover .candidate-image {
+            transform: scale(1.05);
+        }
+
+        /* Admin Photo Controls */
+        .photo-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .candidate-card:hover .photo-controls {
+            opacity: 1;
+        }
+
+        .photo-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            padding: 0;
+        }
+
+        .photo-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .photo-btn.delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        .photo-btn.edit {
+            background: var(--warning);
+            color: #333;
+        }
+
+        .photo-btn.upload {
+            background: var(--success);
+            color: white;
+        }
+
+        .photo-input {
+            display: none;
+        }
+
+        .candidate-info {
+            padding: 20px;
+        }
+
+        .candidate-name {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .candidate-area {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        /* NOVO: Container de votos escondido por padrão */
+        .vote-info-container {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            border-left: 4px solid var(--whatsapp);
+        }
+
+        .vote-info-container.hidden-votes {
+            display: none;
+        }
+
+        .vote-count {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--primary);
+            text-align: center;
+            margin: 10px 0;
+            transition: all 0.3s;
+        }
+
+        .vote-count.updated {
+            animation: countUp 0.5s ease;
+        }
+
+        @keyframes countUp {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); color: var(--success); }
+            100% { transform: scale(1); }
+        }
+
+        .percentage-text {
+            text-align: center;
+            font-size: 1.2em;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        /* NOVO: Status de posição (ganhando/perdendo) */
+        .position-status {
+            text-align: center;
+            padding: 8px;
+            border-radius: 20px;
+            font-weight: 700;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .position-status.winning {
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            color: #333;
+            animation: pulse-gold 2s infinite;
+        }
+
+        .position-status.losing {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+        }
+
+        .position-status.tied {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+        }
+
+        @keyframes pulse-gold {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+            50% { box-shadow: 0 0 20px 10px rgba(255, 215, 0, 0.3); }
+        }
+
+        .vote-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--whatsapp) 0%, #128C7E 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .vote-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(37, 211, 102, 0.4);
+        }
+
+        .vote-btn:disabled {
+            background: linear-gradient(135deg, #ccc 0%, #999 100%);
+            cursor: not-allowed;
+        }
+
+        .vote-btn.voted {
+            background: linear-gradient(135deg, var(--success-light) 0%, var(--success) 100%);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Results Section - visível apenas para admin */
+        .results-section {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .results-section.admin-only {
+            display: none;
+        }
+
+        .results-section.admin-only.visible {
+            display: block;
+        }
+
+        .results-section h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin: 20px 0;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            display: none;
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: var(--shadow);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .admin-panel h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .admin-card {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        .admin-card:hover {
+            transform: translateX(5px);
+            background: rgba(102, 126, 234, 0.15);
+        }
+
+        .admin-card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, var(--danger) 0%, #ff4b2b 100%);
+            margin-top: 10px;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            margin-top: 10px;
+        }
+
+        .danger-btn {
+            background: linear-gradient(135deg, var(--danger) 0%, #ff4b2b 100%);
+        }
+
+        .warning-btn {
+            background: linear-gradient(135deg, var(--warning) 0%, #ff9800 100%);
+            color: #333;
+        }
+
+        /* Add Candidate Form */
+        .add-candidate-form {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .add-candidate-form h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 300px;
+            animation: slideInRight 0.3s ease;
+            border-left: 4px solid var(--success);
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        .toast.info {
+            border-left-color: var(--primary);
+        }
+
+        .toast-icon {
+            font-size: 24px;
+        }
+
+        .toast-close {
+            margin-left: auto;
+            cursor: pointer;
+            font-size: 20px;
+            opacity: 0.5;
+            transition: opacity 0.3s;
+        }
+
+        .toast-close:hover {
+            opacity: 1;
+        }
+
+        /* Leader Badge */
+        .leader-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffaa00 100%);
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            animation: bounce 2s infinite;
+            z-index: 10;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Voted Message */
+        .voted-message {
+            background: linear-gradient(135deg, var(--success-light) 0%, var(--success) 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.2em;
+            box-shadow: 0 5px 20px rgba(56, 239, 125, 0.3);
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .voted-message h3 {
+            margin-bottom: 10px;
+            font-size: 1.8em;
+        }
+
+        /* Edit Modal */
+        .edit-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .edit-modal.show {
+            display: flex;
+        }
+
+        .edit-content {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            animation: zoomIn 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .edit-content h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .edit-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .edit-buttons button {
+            flex: 1;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+        }
+
+        .btn-cancel {
+            background: linear-gradient(135deg, #ccc 0%, #999 100%);
+        }
+
+        /* Stats Cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        /* Candidate List Admin */
+        .candidate-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .candidate-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .candidate-list-item button {
+            width: auto;
+            padding: 5px 15px;
+            font-size: 12px;
+        }
+
+        /* NOVO: Mensagem de privacidade de votos */
+        .privacy-message {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 100%);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 25px;
+            text-align: center;
+            margin: 20px auto;
+            max-width: 600px;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+            
+            .candidates-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .theme-toggle {
+                top: 10px;
+                right: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+
+            .toast {
+                min-width: auto;
+                width: calc(100vw - 40px);
+                right: 20px;
+            }
+
+            .photo-controls {
+                opacity: 1;
+            }
+
+            .motivation-emoji {
+                font-size: 2em;
+                top: -10px;
+                right: -5px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            .theme-toggle, .vote-btn, .login-section, .admin-panel, .photo-controls {
+                display: none !important;
+            }
+            
+            body {
+                background: white !important;
+            }
+            
+            .results-section {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Alternar tema">🌙</button>
+
+    <div class="container">
+        <header>
+            <h1> Eliezer Walker</h1>
+            <p class="subtitle">Escola Evangélica Peniel - Sistema de Votação</p>
+            <div class="deadline-info">
+                Vote com consciência, escolha com coragem cada voto conta, inclusiveo seu.
+            </div>
+            <div id="votingStatus" class="voting-status">
+                📝 Você ainda não votou
+            </div>
+        </header>
+
+        <!-- NOVO: Mensagem de privacidade -->
+        <div id="privacyMessage" class="privacy-message hidden">
+            🔒 <strong>Voto Secreto:</strong> Após votar, você só poderá ver os resultados do seu candidato. O administrador tem acesso completo aos dados.
+        </div>
+
+        <!-- Stats - visível apenas para admin -->
+        <div class="stats-container" id="statsContainer">
+            <div class="stat-card">
+                <div class="stat-number" id="statTotalVotes">0</div>
+                <div class="stat-label">Total de Votos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statCandidates">0</div>
+                <div class="stat-label">Candidatos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statVoters">0</div>
+                <div class="stat-label">Votantes</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="statLeader">-</div>
+                <div class="stat-label">Líder</div>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-container">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 Buscar candidato por nome ou área..." oninput="searchCandidates()">
+            <span class="search-icon">🔍</span>
+        </div>
+
+        <!-- Login Section -->
+        <div id="loginSection" class="login-section">
+            <h2>🔐 Login Administrativo</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="admin@exemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit">Entrar</button>
+            </form>
+        </div>
+
+        <!-- Admin Panel -->
+        <div id="adminPanel" class="admin-panel">
+            <h2>⚙️ Painel Administrativo</h2>
+            
+            <div class="add-candidate-form">
+                <h3>➕ Adicionar Novo Candidato</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nome do Candidato</label>
+                        <input type="text" id="newCandidateName" placeholder="Nome completo">
+                    </div>
+                    <div class="form-group">
+                        <label>Área de Candidatura</label>
+                        <select id="newCandidateArea">
+                            <option value="">Selecione uma área...</option>
+                            <option value="Dança">💃 Dança</option>
+                            <option value="Música">🎵 Música</option>
+                            <option value="Teatro">🎭 Teatro</option>
+                            <option value="Decoração">🎨 Decoração</option>
+                            <option value="Organização">📋 Organização</option>
+                            <option value="Comida">🍕 Comida</option>
+                            <option value="Outro">✨ Outro</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>URL da Foto (opcional)</label>
+                    <input type="text" id="newCandidatePhoto" placeholder="https://exemplo.com/foto.jpg">
+                </div>
+                <button onclick="addCandidate()">Adicionar Candidato</button>
+            </div>
+
+            <div class="admin-grid">
+                <div class="admin-card">
+                    <h3>📊 Estatísticas Detalhadas</h3>
+                    <p>Total de Votos: <strong id="adminTotalVotes">0</strong></p>
+                    <p>Candidatos: <strong id="adminTotalCandidates">0</strong></p>
+                    <p>Votantes Únicos: <strong id="adminUniqueVoters">0</strong></p>
+                    <p>Data de Início: <strong id="startDate">-</strong></p>
+                </div>
+                
+                <div class="admin-card">
+                    <h3>👥 Gerenciar Candidatos</h3>
+                    <div id="candidateList" class="candidate-list">
+                        <!-- Lista de candidatos para edição -->
+                    </div>
+                </div>
+                
+                <div class="admin-card">
+                    <h3>⚡ Ações Rápidas</h3>
+                    <button onclick="exportResults('json')" class="export-btn" style="margin-bottom: 10px;">📥 Exportar JSON</button>
+                    <button onclick="exportResults('csv')" class="export-btn" style="margin-bottom: 10px;">📄 Exportar CSV</button>
+                    <button onclick="clearVotingBlocks()" class="warning-btn" style="margin-bottom: 10px;">🔓 Liberar Votos</button>
+                    <button onclick="resetVotes()" class="danger-btn">🗑️ Zerar Tudo</button>
+                </div>
+            </div>
+            <button class="logout-btn" onclick="logout()">🚪 Sair</button>
+            
+            <button onclick="reabrirVotacao()" class="logout-btn btn-success">
+    🔓 Reabrir Votação
+</button>
+            
+            <button onclick="encerrarVotacao()" class="logout-btn btn-danger">
+    🔒 Encerrar Votação
+</button>
+            
+             <div class="results-section">   
+        <h3>📊 Ranking da Votação</h3>
+<table border="1" width="100%">
+    <thead>
+        <tr>
+            <th>Posição</th>
+            <th>Nome</th>
+            <th>Votos</th>
+            <th>%</th>
+        </tr>
+    </thead>
+    <tbody id="rankingTabela"></tbody>
+</table>
+   </div>
+            
+        <div>
+            <button onclick="generatePDFResult()" class="export-btn" style="width: auto; padding: 10px 30px;">
+                📥 Baixar Resultado
+            </button>
+        </div> 
+        
+        <div>
+            <button onclick="enviarResultadoWhatsApp()" class="export-btn" style="width: auto; padding: 10px 30px;">
+    📲 Enviar Resultado
+</button>
+        </div>
+            
+        </div>
+
+        <!-- Voted Message -->
+        <div id="alreadyVotedMessage" class="voted-message hidden">
+            <h3>✅ Você já votou!</h3>
+            <p>Obrigado por participar na votação.</p>
+            <p><small>Seu voto foi confirmado via WhatsApp.</small></p>
+        </div>
+
+        <!-- Voting Section -->
+        <div id="votingSection">
+            <div id="candidatesContainer" class="candidates-grid">
+                <!-- Candidatos serão carregados aqui -->
+            </div>
+        </div>
+
+        <!-- Results Section - visível apenas para admin -->
+        <div id="resultsSection" class="results-section admin-only">
+            <h2>📊 Resultados em Tempo Real</h2>
+            <div class="chart-container">
+                <canvas id="resultsChart"></canvas>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="downloadChart()" class="export-btn" style="width: auto; padding: 10px 30px;">📷 Baixar Gráfico</button>
+            </div>
+        </div>
+    
+        
+        
+        
+        
+        
+        
+    </div>
+
+    <!-- Edit Candidate Modal -->
+    <div id="editModal" class="edit-modal">
+        <div class="edit-content">
+            <h2>✏️ Editar Candidato</h2>
+            <input type="hidden" id="editCandidateId">
+            <div class="form-group">
+                <label>Nome</label>
+                <input type="text" id="editCandidateName" placeholder="Nome do candidato">
+            </div>
+            <div class="form-group">
+                <label>Área de Candidatura</label>
+                <select id="editCandidateArea">
+                    <option value="Dança">💃 Dança</option>
+                    <option value="Música">🎵 Música</option>
+                    <option value="Teatro">🎭 Teatro</option>
+                    <option value="Decoração">🎨 Decoração</option>
+                    <option value="Organização">📋 Organização</option>
+                    <option value="Comida">🍕 Comida</option>
+                    <option value="Outro">✨ Outro</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>URL da Foto</label>
+                <input type="text" id="editCandidatePhoto" placeholder="URL da foto">
+            </div>
+            <div class="edit-buttons">
+                <button class="btn-save" onclick="saveEdit()">💾 Salvar</button>
+                <button class="btn-cancel" onclick="closeEditModal()">❌ Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Configurações
+        const WHATSAPP_NUMBER = "245955405368";
+        const STORAGE_KEY = 'voting_system_data';
+        const VOTES_KEY = 'voting_system_votes';
+        const THEME_KEY = 'voting_system_theme';
+        const START_DATE_KEY = 'voting_system_start_date';
+        const ADMIN_CONFIG_KEY = 'voting_system_admin_config';
+        const ADMIN_VOTE_KEY = 'voting_system_admin_voted';
+        
+    
+         // Configurações padrão do admin (podem ser alteradas)
+        let ADMIN_EMAIL = 'walkerallan279@gmail.com';
+        let ADMIN_PASSWORD = '@@55ee55';
+    
+    
+        // Carregar configurações do admin
+        function loadAdminConfig() {
+            const stored = localStorage.getItem(ADMIN_CONFIG_KEY);
+            if (stored) {
+                const config = JSON.parse(stored);
+                ADMIN_EMAIL = config.email || ADMIN_EMAIL;
+                ADMIN_PASSWORD = config.password || ADMIN_PASSWORD;
+            }
+        }
+        
+        // Estado global
+        let candidates = [];
+        let isAdmin = false;
+        let chart;
+        let userIP = 'Desconhecido';
+        let hasVoted = false;
+        let currentTheme = 'light';
+        let myCandidateId = null; // NOVO: ID do candidato votado pelo usuário
+
+        // NOVO: Emojis de motivação
+        const EMOJIS = {
+            winning: ['🏆', '🎉', '👏', '🌟', '💪', '🔥', '✨', '🚀', '🥇', '🎊'],
+            losing: ['😰', '😓', '😅', '💦', '🙏', '🤞', '😬', '🥺', '💪', '🙈'],
+            tied: ['🤝', '⚖️', '🎯', '🏅', '🎪']
+        };
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', async function() {
+            loadTheme();
+            await getUserIP();
+            loadCandidates();
+            loadVotes();
+            checkIfVoted();
+            renderCandidates();
+            initChart();
+            updateStats();
+            
+            // Event Listeners
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                login();
+            });
+
+            // Salvar data de início se não existir
+            if (!localStorage.getItem(START_DATE_KEY)) {
+                localStorage.setItem(START_DATE_KEY, new Date().toISOString());
+            }
+
+            // Atualizar data no admin
+            const startDate = localStorage.getItem(START_DATE_KEY);
+            if (startDate) {
+                document.getElementById('startDate').textContent = new Date(startDate).toLocaleString('pt-BR');
+            }
+
+            // Auto-save a cada 30 segundos
+            setInterval(() => {
+                saveVotes();
+            }, 30000);
+        });
+
+        // Tema
+        function loadTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+            currentTheme = savedTheme;
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            updateThemeIcon();
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            localStorage.setItem(THEME_KEY, currentTheme);
+            updateThemeIcon();
+            showToast(`Tema ${currentTheme === 'light' ? 'claro' : 'escuro'} ativado!`, 'info');
+        }
+
+        function updateThemeIcon() {
+            const btn = document.querySelector('.theme-toggle');
+            btn.textContent = currentTheme === 'light' ? '🌙' : '☀️';
+            btn.title = currentTheme === 'light' ? 'Mudar para tema escuro' : 'Mudar para tema claro';
+        }
+
+        // IP e Fingerprint
+        async function getUserIP() {
+            try {
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                userIP = data.ip;
+            } catch (e) {
+                userIP = generateFingerprint();
+            }
+        }
+
+        function generateFingerprint() {
+            const nav = window.navigator;
+            const screen = window.screen;
+            const fingerprint = [
+                nav.userAgent,
+                nav.language,
+                screen.colorDepth,
+                screen.width + 'x' + screen.height,
+                new Date().getTimezoneOffset()
+            ].join('|');
+            return 'FP-' + btoa(fingerprint).substring(0, 16);
+        }
+
+        // Carregar/Salvar dados
+        function loadCandidates() {
+            const stored = localStorage.getItem(VOTES_KEY);
+            if (stored) {
+                const data = JSON.parse(stored);
+                candidates = data.candidates || getDefaultCandidates();
+            } else {
+                candidates = getDefaultCandidates();
+            }
+        }
+
+        function getDefaultCandidates() {
+            return [
+                { id: 1, name: "Maria Silva", area: "Dança", photo: "https://i.pravatar.cc/300?img=1", votes: 0 },
+                { id: 2, name: "João Santos", area: "Música", photo: "https://i.pravatar.cc/300?img=3", votes: 0 },
+                { id: 3, name: "Ana Costa", area: "Teatro", photo: "https://i.pravatar.cc/300?img=5", votes: 0 },
+                { id: 4, name: "Pedro Lima", area: "Decoração", photo: "https://i.pravatar.cc/300?img=8", votes: 0 }
+            ];
+        }
+
+        function loadVotes() {
+            const stored = localStorage.getItem(VOTES_KEY);
+            if (stored) {
+                const data = JSON.parse(stored);
+                if (data.candidates) {
+                    candidates = data.candidates;
+                }
+            }
+        }
+
+        function saveVotes() {
+            const data = {
+                candidates: candidates,
+                lastUpdate: new Date().toISOString(),
+                totalVotes: getTotalVotes()
+            };
+            localStorage.setItem(VOTES_KEY, JSON.stringify(data));
+        }
+
+        // Verificar se já votou
+        function checkIfVoted() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                const data = JSON.parse(stored);
+                if (data.voted && (data.ip === userIP || data.fingerprint === generateFingerprint())) {
+                    hasVoted = true;
+                    myCandidateId = data.candidateId; // NOVO: Guardar ID do candidato votado
+                }
+            }
+            
+            // NOVO: Verificar se admin já votou
+            const adminVoted = localStorage.getItem(ADMIN_VOTE_KEY);
+            if (adminVoted && isAdmin) {
+                hasVoted = true;
+                myCandidateId = parseInt(adminVoted);
+            }
+            
+            updateVotingUI();
+        }
+
+        function updateVotingUI() {
+            const statusDiv = document.getElementById('votingStatus');
+            const votingSection = document.getElementById('votingSection');
+            const alreadyVotedMsg = document.getElementById('alreadyVotedMessage');
+            const privacyMsg = document.getElementById('privacyMessage');
+
+            if (hasVoted) {
+                statusDiv.textContent = '✅ Você já votou';
+                statusDiv.classList.add('voted');
+                votingSection.classList.add('hidden');
+                alreadyVotedMsg.classList.remove('hidden');
+                privacyMsg.classList.remove('hidden');
+            } else {
+                statusDiv.textContent = '📝 Você ainda não votou';
+                statusDiv.classList.remove('voted');
+                votingSection.classList.remove('hidden');
+                alreadyVotedMsg.classList.add('hidden');
+                privacyMsg.classList.add('hidden');
+            }
+
+            renderCandidates();
+        }
+
+        // Busca
+        function searchCandidates() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const cards = document.querySelectorAll('.candidate-card');
+            
+            cards.forEach((card, index) => {
+                const candidate = candidates[index];
+                if (candidate) {
+                    const match = candidate.name.toLowerCase().includes(query) || 
+                                  candidate.area.toLowerCase().includes(query);
+                    card.classList.toggle('hidden-card', !match);
+                }
+            });
+        }
+
+        // NOVO: Obter emoji aleatório baseado na posição
+        function getMotivationEmoji(candidateId, position) {
+            const emojis = EMOJIS[position] || EMOJIS.losing;
+            // Usar ID do candidato para seed consistente
+            const seed = candidateId % emojis.length;
+            return emojis[seed];
+        }
+
+        // NOVO: Determinar posição do candidato (ganhando/perdendo/empatado)
+        function getCandidatePosition(candidateId) {
+            const candidate = candidates.find(c => c.id === candidateId);
+            if (!candidate) return 'losing';
+            
+            const maxVotes = Math.max(...candidates.map(c => c.votes));
+            const minVotes = Math.min(...candidates.map(c => c.votes));
+            
+            if (candidate.votes === maxVotes && maxVotes > 0) {
+                // Verificar se está empatado em primeiro
+                const leaders = candidates.filter(c => c.votes === maxVotes);
+                return leaders.length > 1 ? 'tied' : 'winning';
+            } else if (candidate.votes === minVotes && minVotes < maxVotes) {
+                return 'losing';
+            } else {
+                return 'middle'; // Nem ganhando nem perdendo
+            }
+        }
+
+        // Renderizar candidatos
+        function renderCandidates() {
+            const container = document.getElementById('candidatesContainer');
+            container.innerHTML = '';
+            
+            const maxVotes = Math.max(...candidates.map(c => c.votes), 0);
+            const totalVotes = getTotalVotes();
+            
+            candidates.forEach((candidate, index) => {
+                const isLeader = candidate.votes === maxVotes && candidate.votes > 0;
+                const percentage = totalVotes > 0 ? (candidate.votes / totalVotes * 100).toFixed(1) : 0;
+                
+                // NOVO: Verificar se é o candidato do usuário
+                const isMyCandidate = myCandidateId === candidate.id;
+                
+                // NOVO: Determinar se deve mostrar votos
+                const showVotes = isAdmin || isMyCandidate;
+                
+                // NOVO: Determinar posição para emojis
+                const position = getCandidatePosition(candidate.id);
+                
+                const card = document.createElement('div');
+                card.className = 'candidate-card' + 
+                    (hasVoted && !isMyCandidate ? ' already-voted' : '') +
+                    (isMyCandidate ? ' my-candidate' : '');
+                card.style.animationDelay = (index * 0.1) + 's';
+                
+                // NOVO: Emoji de motivação (apenas para meu candidato ou admin)
+                let motivationEmoji = '';
+                if (showVotes) {
+                    const emoji = getMotivationEmoji(candidate.id, position);
+                    const emojiClass = position === 'winning' ? 'winning' : 
+                                      position === 'losing' ? 'losing' : '';
+                    motivationEmoji = `<div class="motivation-emoji ${emojiClass}">${emoji}</div>`;
+                }
+                
+                // Controles de foto (visíveis apenas para admin)
+                const photoControls = isAdmin ? `
+                    <div class="photo-controls">
+                        <button class="photo-btn upload" onclick="uploadPhoto(${candidate.id})" title="Trocar foto">📷</button>
+                        <button class="photo-btn edit" onclick="editCandidate(${candidate.id})" title="Editar">✏️</button>
+                        <button class="photo-btn delete" onclick="deletePhoto(${candidate.id})" title="Remover foto">🗑️</button>
+                        <button class="photo-btn delete" onclick="deleteCandidate(${candidate.id})" title="Eliminar candidato" style="background: #dc3545;">❌</button>
+                   
+                    </div>
+                    <input type="file" id="photo-input-${candidate.id}" class="photo-input" accept="image/*" onchange="handlePhotoUpload(${candidate.id}, this)">
+                ` : '';
+                
+                // NOVO: HTML dos votos - só mostra se for admin ou meu candidato
+                const votesHTML = showVotes ? `
+                    <div class="vote-info-container">
+                        <div class="vote-count" id="count-${candidate.id}">${candidate.votes} votos</div>
+                        <div class="percentage-text">${percentage}% dos votos</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                        ${getPositionStatusHTML(position, candidate.votes, maxVotes)}
+                    </div>
+                ` : `
+                    <div class="vote-info-container hidden-votes">
+                        <p style="text-align: center; color: var(--text-secondary); font-style: italic;">
+                            🔒 Resultados ocultos
+                        </p>
+                    </div>
+                `;
+                
+                card.innerHTML = `
+                    ${isLeader ? '<div class="leader-badge">👑 Líder</div>' : ''}
+                    ${motivationEmoji}
+                    <div class="candidate-image-container">
+                        <img src="${candidate.photo}" alt="${candidate.name}" class="candidate-image" 
+                             onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(candidate.name)}&size=300&background=667eea&color=fff'">
+                        ${photoControls}
+                    </div>
+                    <div class="candidate-info">
+                        <div class="candidate-name">${candidate.name}</div>
+                        <div class="candidate-area">${getAreaIcon(candidate.area)} ${candidate.area}</div>
+                        ${votesHTML}
+                        <button class="vote-btn ${hasVoted ? 'voted' : ''}" 
+                                onclick="voteDirectWhatsApp(${candidate.id})" 
+                                ${hasVoted ? 'disabled' : ''}>
+                            ${hasVoted ? '✓ Você já votou' : '📱 Votar pelo WhatsApp'}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            
+            updateAdminStats();
+            updateCandidateList();
+        }
+
+        // NOVO: HTML do status de posição
+        function getPositionStatusHTML(position, votes, maxVotes) {
+            if (position === 'winning') {
+                return `<div class="position-status winning">🏆 GANHANDO! (+${votes === maxVotes ? votes : maxVotes - votes} votos)</div>`;
+            } else if (position === 'tied') {
+                return `<div class="position-status tied">🤝 EMPATADO EM 1º LUGAR!</div>`;
+            } else if (position === 'losing') {
+                return `<div class="position-status losing">😰 Perdendo por ${maxVotes - votes} votos</div>`;
+            } else {
+                return `<div class="position-status" style="background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%); color: white;">📊 Em disputa</div>`;
+            }
+        }
+
+        function getAreaIcon(area) {
+            const icons = {
+                'Dança': '💃',
+                'Música': '🎵',
+                'Teatro': '🎭',
+                'Decoração': '🎨',
+                'Organização': '📋',
+                'Comida': '🍕',
+                'Outro': '✨'
+            };
+            return icons[area] || '⭐';
+        }
+
+        // Votação direta pelo WhatsApp
+        function voteDirectWhatsApp(candidateId) {
+            if (hasVoted) {
+                showToast('Você já votou! Apenas um voto por pessoa.', 'error');
+                return;
+            }
+
+            const candidate = candidates.find(c => c.id === candidateId);
+            if (!candidate) return;
+
+            // Criar mensagem para WhatsApp
+            const message = encodeURIComponent(
+                `🗳️ *VOTO - Atraves do link* 🗳️\n\n` +
+                `Escola Evangélica Peniel\n\n` +
+                `Meu voto para: *${candidate.name}*\n` +
+                `Área: ${getAreaIcon(candidate.area)} ${candidate.area}\n` +
+                `Data: ${new Date().toLocaleString('pt-BR')}\n\n` +
+                `Prazo de confirmação: 15 de Junho de 2026\n\n` +
+                `Por favor, confirme meu voto! ✅`
+            );
+
+            // Registrar voto antes de redirecionar
+            candidate.votes++;
+            hasVoted = true;
+            myCandidateId = candidateId; // NOVO: Guardar meu candidato
+
+            // Salvar dados do voto
+            const voteData = {
+                voted: true,
+                candidateId: candidateId,
+                candidateName: candidate.name,
+                timestamp: new Date().toISOString(),
+                ip: userIP,
+                fingerprint: generateFingerprint()
+            };
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(voteData));
+            
+            // NOVO: Se for admin, marcar voto do admin separadamente
+            if (isAdmin) {
+                localStorage.setItem(ADMIN_VOTE_KEY, candidateId.toString());
+            }
+            
+            saveVotes();
+
+            // Atualizar UI
+            showToast(`Redirecionando para WhatsApp...`, 'success');
+            updateVotingUI();
+            updateChart();
+            updateStats();
+            
+            // Animar contador
+            const countElement = document.getElementById(`count-${candidate.id}`);
+            if (countElement) {
+                countElement.classList.add('updated');
+                setTimeout(() => countElement.classList.remove('updated'), 500);
+            }
+
+            // Redirecionar para WhatsApp após 1 segundo
+            setTimeout(() => {
+                window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, '_blank');
+            }, 1000);
+        }
+
+        // Gerenciamento de Fotos (Admin)
+        function uploadPhoto(candidateId) {
+            document.getElementById(`photo-input-${candidateId}`).click();
+        }
+
+        function handlePhotoUpload(candidateId, input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            // Verificar se é imagem
+            if (!file.type.startsWith('image/')) {
+                showToast('Por favor, selecione uma imagem válida!', 'error');
+                return;
+            }
+
+            // Converter para Base64
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const candidate = candidates.find(c => c.id === candidateId);
+                if (candidate) {
+                    candidate.photo = e.target.result;
+                    saveVotes();
+                    renderCandidates();
+                    showToast('Foto atualizada com sucesso!', 'success');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function deletePhoto(candidateId) {
+            if (!confirm('Deseja remover a foto deste candidato?')) return;
+            
+            const candidate = candidates.find(c => c.id === candidateId);
+            if (candidate) {
+                // Gerar avatar automático baseado no nome
+                candidate.photo = `https://ui-avatars.com/api/?name=${encodeURIComponent(candidate.name)}&size=300&background=667eea&color=fff`;
+                saveVotes();
+                renderCandidates();
+                showToast('Foto removida! Avatar automático gerado.', 'info');
+            }
+        }
+
+        // Editar Candidato (Admin)
+        function editCandidate(candidateId) {
+            const candidate = candidates.find(c => c.id === candidateId);
+            if (!candidate) return;
+
+            document.getElementById('editCandidateId').value = candidateId;
+            document.getElementById('editCandidateName').value = candidate.name;
+            document.getElementById('editCandidateArea').value = candidate.area;
+            document.getElementById('editCandidatePhoto').value = candidate.photo;
+            
+            document.getElementById('editModal').classList.add('show');
+        }
+
+        function saveEdit() {
+            const id = parseInt(document.getElementById('editCandidateId').value);
+            const name = document.getElementById('editCandidateName').value.trim();
+            const area = document.getElementById('editCandidateArea').value;
+            const photo = document.getElementById('editCandidatePhoto').value.trim();
+
+            if (!name) {
+                showToast('Por favor, informe o nome do candidato!', 'error');
+                return;
+            }
+
+            const candidate = candidates.find(c => c.id === id);
+            if (candidate) {
+                candidate.name = name;
+                candidate.area = area;
+                if (photo) candidate.photo = photo;
+                
+                saveVotes();
+                renderCandidates();
+                updateChart();
+                closeEditModal();
+                showToast('Candidato atualizado com sucesso!', 'success');
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('show');
+        }
+  
+  function deleteCandidate(candidateId) {
+            const candidate = candidates.find(c => c.id === candidateId);
+            if (!candidate) return;
+            
+            if (!confirm(`⚠️ Tem certeza que deseja ELIMINAR o candidato "${candidate.name}"?\n\nEsta ação não pode ser desfeita!`)) return;
+            if (!confirm(`🚨 CONFIRMAÇÃO FINAL: Deseja realmente eliminar "${candidate.name}" da votação?`)) return;
+            
+            // Remover candidato do array
+            candidates = candidates.filter(c => c.id !== candidateId);
+            
+            // Salvar e atualizar
+            saveVotes();
+            renderCandidates();
+            updateChart();
+            updateStats();
+            
+            showToast(`Candidato "${candidate.name}" eliminado com sucesso!`, 'warning');
+        }
+  
+  
+  
+
+        // Lista de candidatos no painel admin
+        function updateCandidateList() {
+            const list = document.getElementById('candidateList');
+            list.innerHTML = '';
+            
+            candidates.forEach(c => {
+                const item = document.createElement('div');
+                item.className = 'candidate-list-item';
+                item.innerHTML = `
+                    <span>${c.name} (${getAreaIcon(c.area)} ${c.area})</span>
+                    <button onclick="editCandidate(${c.id})" style="width: auto; padding: 5px 15px; font-size: 12px;">✏️ Editar</button>
+                    <button onclick="deleteCandidate(${c.id})" style="width: auto; padding: 5px 15px; font-size: 12px; background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);">❌ Eliminar</button>
+              
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // Estatísticas
+        function updateStats() {
+            const totalVotes = getTotalVotes();
+            const leader = candidates.reduce((prev, current) => (prev.votes > current.votes) ? prev : current, candidates[0]);
+            
+            document.getElementById('statTotalVotes').textContent = totalVotes;
+            document.getElementById('statCandidates').textContent = candidates.length;
+            document.getElementById('statVoters').textContent = totalVotes;
+            document.getElementById('statLeader').textContent = leader.votes > 0 ? leader.name.split(' ')[0] : '-';
+        }
+
+        function updateAdminStats() {
+            document.getElementById('adminTotalVotes').textContent = getTotalVotes();
+            document.getElementById('adminTotalCandidates').textContent = candidates.length;
+            document.getElementById('adminUniqueVoters').textContent = getTotalVotes();
+        }
+
+        function getTotalVotes() {
+            return candidates.reduce((sum, c) => sum + c.votes, 0);
+        }
+
+        // Chart.js
+        function initChart() {
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            
+            const colors = candidates.map((_, i) => {
+                const hues = [240, 280, 160, 340, 200, 120, 20, 300];
+                return `hsla(${hues[i % hues.length]}, 70%, 60%, 0.8)`;
+            });
+
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: candidates.map(c => c.name + ' (' + c.area + ')'),
+                    datasets: [{
+                        label: 'Votos',
+                        data: candidates.map(c => c.votes),
+                        backgroundColor: colors,
+                        borderColor: colors.map(c => c.replace('0.8', '1')),
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 800, easing: 'easeOutQuart' },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function(context) {
+                                    const total = getTotalVotes();
+                                    const percentage = total > 0 ? ((context.raw / total) * 100).toFixed(1) : 0;
+                                    return `Percentual: ${percentage}%`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            ticks: { stepSize: 1, color: currentTheme === 'dark' ? '#fff' : '#666' },
+                            grid: { color: currentTheme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)' }
+                        },
+                        x: {
+                            ticks: { color: currentTheme === 'dark' ? '#fff' : '#666' },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChart() {
+            if (chart) {
+                chart.data.labels = candidates.map(c => c.name + ' (' + c.area + ')');
+                chart.data.datasets[0].data = candidates.map(c => c.votes);
+                chart.update();
+            }
+        }
+
+        function downloadChart() {
+            const link = document.createElement('a');
+            link.download = `resultados-votacao-${new Date().toISOString().split('T')[0]}.png`;
+            link.href = document.getElementById('resultsChart').toDataURL();
+            link.click();
+            showToast('Gráfico baixado com sucesso!', 'success');
+        }
+
+        // Admin functions
+        function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            if (email === 'admin@votacao.com' && password === 'admin123') {
+                isAdmin = true;
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('adminPanel').style.display = 'block';
+                
+                // NOVO: Mostrar seção de resultados para admin
+                document.getElementById('resultsSection').classList.add('visible');
+                
+                // NOVO: Verificar se admin já votou
+                const adminVoted = localStorage.getItem(ADMIN_VOTE_KEY);
+                if (adminVoted) {
+                    hasVoted = true;
+                    myCandidateId = parseInt(adminVoted);
+                }
+                
+                renderCandidates(); // Re-render para mostrar controles de admin
+                showToast('Login realizado com sucesso!', 'success');
+            } else {
+                showToast('Email ou senha incorretos!', 'error');
+            }
+        }
+
+        function logout() {
+            isAdmin = false;
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('resultsSection').classList.remove('visible');
+            document.getElementById('loginForm').reset();
+            renderCandidates(); // Re-render para esconder controles de admin
+            showToast('Logout realizado!', 'info');
+        }
+    
+    function encerrarVotacao() {
+    if (confirm("Tens certeza que queres encerrar a votação?")) {
+        votingClosed = true;
+
+        // Guardar estado
+        localStorage.setItem("votingClosed", "true");
+
+        blockVoting();
+
+        showToast("Votação encerrada pelo administrador!", "success");
+    }
+}
+    
+    const savedState = localStorage.getItem("votingClosed");
+if (savedState === "true") {
+    votingClosed = true;
+}
+    
+    if (votingClosed) {
+    blockVoting();
+}
+    
+    function reabrirVotacao() {
+    votingClosed = false;
+    localStorage.setItem("votingClosed", "false");
+
+    location.reload();
+}
+    
+    
+    
+    
+
+        function addCandidate() {
+            const name = document.getElementById('newCandidateName').value.trim();
+            const area = document.getElementById('newCandidateArea').value;
+            const photo = document.getElementById('newCandidatePhoto').value.trim();
+            
+            if (!name) {
+                showToast('Por favor, informe o nome do candidato!', 'error');
+                return;
+            }
+            
+            if (!area) {
+                showToast('Por favor, selecione uma área de candidatura!', 'error');
+                return;
+            }
+            
+            const newId = candidates.length > 0 ? Math.max(...candidates.map(c => c.id)) + 1 : 1;
+            candidates.push({
+                id: newId,
+                name: name,
+                area: area,
+                photo: photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&size=300&background=667eea&color=fff`,
+                votes: 0
+            });
+            
+            saveVotes();
+            renderCandidates();
+            updateChart();
+            
+            // Limpar formulário
+            document.getElementById('newCandidateName').value = '';
+            document.getElementById('newCandidateArea').value = '';
+            document.getElementById('newCandidatePhoto').value = '';
+            
+            showToast(`Candidato "${name}" adicionado com sucesso!`, 'success');
+        }
+
+        function resetVotes() {
+            if (!confirm('⚠️ Tem certeza que deseja zerar TODOS os votos?\\n\\nEsta ação não pode ser desfeita!')) return;
+            if (!confirm('🚨 CONFIRMAÇÃO FINAL: Deseja realmente apagar todos os dados da votação?')) return;
+            
+            candidates.forEach(c => c.votes = 0);
+            
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(VOTES_KEY);
+            localStorage.removeItem(START_DATE_KEY);
+            localStorage.removeItem(ADMIN_VOTE_KEY); // NOVO: Limpar voto do admin
+            
+            hasVoted = false;
+            myCandidateId = null;
+            
+            renderCandidates();
+            updateChart();
+            updateVotingUI();
+            updateStats();
+            
+            showToast('Todos os votos foram zerados!', 'warning');
+        }
+
+        function clearVotingBlocks() {
+            if (!confirm('Isso permitirá que todos votem novamente. Continuar?')) return;
+            
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(ADMIN_VOTE_KEY); // NOVO: Liberar voto do admin também
+            
+            // NOVO: Não resetar hasVoted se for admin e quiser manter controle
+            if (!isAdmin) {
+                hasVoted = false;
+                myCandidateId = null;
+            }
+            
+            updateVotingUI();
+            showToast('Bloqueios de votação liberados!', 'warning');
+        }
+
+        // Exportação
+        function exportResults(format) {
+            const timestamp = new Date().toISOString().split('T')[0];
+            const totalVotes = getTotalVotes();
+            
+            if (format === 'json') {
+                const data = {
+                    titulo: "Festa de Encerramento - Escola Evangélica Peniel",
+                    dataExportacao: new Date().toLocaleString('pt-BR'),
+                    prazoConfirmacao: "15 de Junho de 2026",
+                    totalVotos: totalVotes,
+                    candidatos: candidates.map(c => ({
+                        nome: c.name,
+                        area: c.area,
+                        votos: c.votes,
+                        percentual: totalVotes > 0 ? ((c.votes / totalVotes) * 100).toFixed(2) + '%' : '0%'
+                    })).sort((a, b) => b.votos - a.votos)
+                };
+                
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `resultados-festa-${timestamp}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                showToast('Resultados exportados em JSON!', 'success');
+                
+            } else if (format === 'csv') {
+                let csv = 'Nome,Área,Votos,Percentual\\n';
+                candidates.sort((a, b) => b.votes - a.votes).forEach(c => {
+                    const percentage = totalVotes > 0 ? ((c.votes / totalVotes) * 100).toFixed(2) : 0;
+                    csv += `"${c.name}","${c.area}",${c.votes},${percentage}%\\n`;
+                });
+                csv += `\\nTotal de Votos,${totalVotes},,\\n`;
+                csv += `Prazo de Confirmação,15 de Junho de 2026,,\\n`;
+                csv += `Exportado em,${new Date().toLocaleString('pt-BR')},,\\n`;
+                
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `resultados-festa-${timestamp}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                showToast('Resultados exportados em CSV!', 'success');
+            }
+        }
+
+        // Toast Notifications
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icons = {
+                success: '✅',
+                error: '❌',
+                warning: '⚠️',
+                info: 'ℹ️'
+            };
+            
+            toast.innerHTML = `
+                <span class="toast-icon">${icons[type]}</span>
+                <span>${message}</span>
+                <span class="toast-close" onclick="this.parentElement.remove()">×</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Auto-remove após 4 segundos
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(100%)';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, 4000);
+        }
+
+        // Fechar modais ao clicar fora
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditModal();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeEditModal();
+            }
+        });
+    
+    function atualizarRanking() {
+    const totalVotes = getTotalVotes();
+
+    const sorted = [...candidates].sort((a, b) => b.votes - a.votes);
+
+    const tabela = document.getElementById("rankingTabela");
+    tabela.innerHTML = "";
+
+    sorted.forEach((c, index) => {
+        const percent = totalVotes > 0 ? ((c.votes / totalVotes) * 100).toFixed(1) : 0;
+
+        tabela.innerHTML += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${c.name}</td>
+                <td>${c.votes}</td>
+                <td>${percent}%</td>
+            </tr>
+        `;
+    });
+}
+    
+    setInterval(atualizarRanking, 2000);setInterval(atualizarRanking, 2000);
+    
+    
+    function generatePDFResult() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const totalVotes = getTotalVotes();
+    const sorted = [...candidates].sort((a, b) => b.votes - a.votes);
+
+    doc.text("RESULTADO FINAL DA VOTAÇÃO", 20, 20);
+
+    let y = 40;
+
+    sorted.forEach((c, index) => {
+        const percent = totalVotes > 0 ? ((c.votes / totalVotes) * 100).toFixed(1) : 0;
+
+        doc.text(
+            `${index + 1}º - ${c.name} | ${c.votes} votos (${percent}%)`,
+            20,
+            y
+        );
+
+        y += 10;
+    });
+
+    doc.save("resultado_votacao.pdf");
+}
+    
+    function enviarResultadoWhatsApp() {
+    const totalVotes = getTotalVotes();
+    const sorted = [...candidates].sort((a, b) => b.votes - a.votes);
+    const winner = sorted[0];
+
+    const mensagem = `🏆 Resultado da votação\n\nVencedor: ${winner.name}\nVotos: ${winner.votes}`;
+
+    const url = `https://wa.me/?text=${encodeURIComponent(mensagem)}`;
+
+    window.open(url, "_blank");
+}
+    
+    </script>
+    
+    
+    
+      <!-- ADICIONADO: Biblioteca PDF --><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script>
+// ===================== NOVAS CONFIGURAÇÕES =====================
+const DEADLINE = new Date("2027-03-22 15:12:30");
+let votingClosed = false;
+
+// ===================== VERIFICAR TEMPO =====================
+function checkVotingDeadline() {
+    const now = new Date();
+    if (now >= DEADLINE && !votingClosed) {
+        votingClosed = true;
+        blockVoting();
+    }
+}
+
+// ===================== BLOQUEAR VOTAÇÃO =====================
+function blockVoting() {
+    document.getElementById('votingStatus').textContent = "⛔ Votação encerrada";
+
+    document.querySelectorAll('.vote-btn').forEach(btn => {
+        btn.disabled = true;
+        btn.textContent = "⛔ Encerrado";
+    });
+
+    showToast("Votação encerrada automaticamente!", "warning");
+
+    generatePDFResult();
+}
+
+// ===================== IMPEDIR VOTO =====================
+const originalVote = voteDirectWhatsApp;
+voteDirectWhatsApp = function(candidateId) {
+    if (votingClosed) {
+        showToast("A votação já terminou!", "error");
+        return;
+    }
+    originalVote(candidateId);
+};
+
+// ===================== GERAR PDF =====================
+function generatePDFResult() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const totalVotes = getTotalVotes();
+    const sorted = [...candidates].sort((a, b) => b.votes - a.votes);
+    const winner = sorted[0];
+
+    doc.setFontSize(18);
+    doc.text("RESULTADO FINAL DA VOTAÇÃO", 20, 20);
+
+    doc.setFontSize(12);
+    doc.text(`Data: ${new Date().toLocaleString()}`, 20, 30);
+    doc.text(`Total de votos: ${totalVotes}`, 20, 40);
+
+    if (winner) {
+        const percent = totalVotes > 0 ? ((winner.votes / totalVotes) * 100).toFixed(1) : 0;
+        doc.text(`VENCEDOR: ${winner.name}`, 20, 55);
+        doc.text(`Votos: ${winner.votes}`, 20, 65);
+        doc.text(`Percentagem: ${percent}%`, 20, 75);
+    }
+
+    let y = 90;
+    doc.text("Todos os resultados:", 20, y);
+
+    sorted.forEach(c => {
+        y += 10;
+        const perc = totalVotes > 0 ? ((c.votes / totalVotes) * 100).toFixed(1) : 0;
+        doc.text(`${c.name} - ${c.votes} votos (${perc}%)`, 20, y);
+    });
+
+    doc.save("resultado_votacao.pdf");
+}
+
+// ===================== INICIAR VERIFICAÇÃO =====================
+document.addEventListener('DOMContentLoaded', function() {
+    checkVotingDeadline();
+    setInterval(checkVotingDeadline, 1000);
+});
+</script>
+    
+</body>
+</html>
+
